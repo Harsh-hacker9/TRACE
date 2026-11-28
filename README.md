@@ -101,3 +101,8 @@ or have written permission to test.
 `bun run build` writes `dist/client` and `dist/trace/index.js`;
 `deploy.json` points a Worker deployment at both. Theme preference is stored
 under `trace:theme`.
+
+On Vercel, `bun run build:vercel` builds the static SPA into `dist-vercel`
+(`vercel.json` adds the SPA rewrite), and `api/health.ts` + `api/scan-url.ts`
+export the same Hono app as Edge functions, so `POST /api/scan-url` behaves
+identically to the Worker.

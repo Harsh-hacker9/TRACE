@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace report — example.com</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f4f5; color: #18181b; font: 14px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 24px 72px; }
+  a { color: inherit; }
+  h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
+  code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 2px solid #18181b; padding-bottom: 14px; }
+  .brand { font-size: 15px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+  .brand span { color: #71717a; font-weight: 400; letter-spacing: .08em; margin-left: 10px; text-transform: none; }
+  .target h1 { font-size: 26px; letter-spacing: -.02em; margin-top: 26px; }
+  .target .url { margin: 6px 0 0; color: #52525b; font-size: 12.5px; word-break: break-all; }
+  .target .meta { margin: 6px 0 0; color: #71717a; font-size: 12px; }
+  .scorecard { display: grid; grid-template-columns: 200px 1fr; gap: 0; border: 1px solid #d4d4d8; background: #fff; margin-top: 24px; }
+  .score { padding: 22px; border-right: 1px solid #d4d4d8; }
+  .score .big { font-size: 54px; font-weight: 650; letter-spacing: -.05em; line-height: 1; margin: 0; }
+  .score .big small { font-size: 16px; font-weight: 400; color: #71717a; }
+  .score .grade { margin: 8px 0 0; font-size: 12px; color: #52525b; }
+  .cells { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .cell { padding: 16px 14px; border-right: 1px solid #e4e4e7; }
+  .cell:last-child { border-right: 0; }
+  .cell .label { margin: 0; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+  .cell .value { margin: 6px 0 0; font-size: 22px; font-weight: 600; }
+  section { margin-top: 34px; page-break-inside: auto; }
+  h2 { font-size: 18px; letter-spacing: -.01em; padding-bottom: 8px; border-bottom: 1px solid #d4d4d8; }
+  h3 { font-size: 14.5px; margin-top: 18px; }
+  h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: #52525b; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e4e4e7; vertical-align: top; }
+  .kv th { width: 34%; font-weight: 500; color: #52525b; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+  .kv td code { font-size: 11.5px; word-break: break-all; }
+  .cat { width: 26%; }
+  .bar-cell { width: 40%; }
+  .bar { display: block; height: 6px; background: #e4e4e7; }
+  .bar span { display: block; height: 100%; }
+  .num { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  .muted { color: #71717a; }
+  .dot { display: inline-block; width: 7px; height: 7px; margin-right: 8px; }
+  .exposed { color: #be123c; border: 1px solid #fda4af; padding: 1px 6px; font-size: 11px; white-space: nowrap; }
+  .clear { color: #16a34a; border: 1px solid #bbf7d0; padding: 1px 6px; font-size: 11px; white-space: nowrap; }
+  .finding { border: 1px solid #d4d4d8; background: #fff; padding: 18px 20px; margin-top: 14px; page-break-inside: avoid; }
+  .finding-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .finding h3 { margin: 0; font-size: 16px; }
+  .finding p { margin: 10px 0 0; }
+  .sev { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; border: 1px solid; padding: 2px 6px; font-weight: 600; }
+  .finding .meta { font-size: 11.5px; color: #71717a; margin-top: 4px; }
+  ul.evidence { list-style: none; padding: 0; margin: 8px 0 0; }
+  ul.evidence li { border: 1px solid #e4e4e7; background: #fafafa; padding: 6px 10px; margin-top: 4px; font-size: 11.5px; word-break: break-all; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { border: 1px solid #d4d4d8; padding: 2px 8px; font-size: 11.5px; color: #3f3f46; text-transform: capitalize; }
+  .fix { border: 1px solid #e4e4e7; background: #fafafa; padding: 10px 14px; margin-top: 14px; }
+  .fix h4 { margin-top: 0; }
+  pre { background: #18181b; color: #f4f4f5; padding: 12px 14px; overflow-x: auto; margin: 10px 0 0; }
+  pre code { font-size: 11.5px; }
+  .checks { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .checks li { padding: 5px 0; border-bottom: 1px solid #f0f0f1; font-size: 12.5px; }
+  .st-pass { color: #16a34a; }
+  .st-warn { color: #b45309; }
+  .st-fail { color: #be123c; }
+  .defense { margin-top: 14px; }
+  .defense ul { margin: 6px 0 0; padding-left: 18px; }
+  .defense li { margin-top: 4px; }
+  .chain { padding-left: 18px; font-size: 12px; }
+  footer { margin-top: 44px; border-top: 1px solid #d4d4d8; padding-top: 14px; color: #71717a; font-size: 11.5px; }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; }
+    .finding, .scorecard { break-inside: avoid; }
+    section { break-inside: auto; }
+  }
+  @media (max-width: 640px) {
+    .scorecard { grid-template-columns: 1fr; }
+    .score { border-right: 0; border-bottom: 1px solid #d4d4d8; }
+    .cells { grid-template-columns: repeat(3, 1fr); }
+    .checks { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="brand">Trace <span>Security report</span></p>
+    <p class="muted" style="margin:0;font-size:12px">14 Nov 2026, 15:50 UTC</p>
+  </header>
+
+  <div class="target">
+    <h1>Example Domain</h1>
+    <p class="url">https://example.com/</p>
+    <p class="meta">Live site · passive scan · HTTP 200</p>
+  </div>
+
+  <div class="scorecard">
+    <div class="score">
+      <p class="big">75<small>/100</small></p>
+      <p class="grade">Grade C · 7 findings · 16/23 checks passing</p>
+    </div>
+    <div class="cells"><div class="cell">
+        <p class="label" style="color:#be123c">critical</p>
+        <p class="value">0</p>
+      </div><div class="cell">
+        <p class="label" style="color:#b45309">high</p>
+        <p class="value">1</p>
+      </div><div class="cell">
+        <p class="label" style="color:#6d28d9">medium</p>
+        <p class="value">1</p>
+      </div><div class="cell">
+        <p class="label" style="color:#475569">low</p>
+        <p class="value">3</p>
+      </div><div class="cell">
+        <p class="label" style="color:#6b7280">info</p>
+        <p class="value">2</p>
+      </div></div>
+  </div>
+
+  <section>
+    <h2>Score by area</h2>
+    <table><tr>
+    <td class="cat">Transport</td>
+    <td class="bar-cell"><span class="bar"><span style="width:94%;background:#6d28d9"></span></span></td>
+    <td class="num">94</td>
+    <td class="muted">1 finding</td>
+  </tr><tr>
+    <td class="cat">Headers</td>
+    <td class="bar-cell"><span class="bar"><span style="width:81%;background:#b45309"></span></span></td>
+    <td class="num">81</td>
+    <td class="muted">6 findings</td>
+  </tr><tr>
+    <td class="cat">Cookies</td>
+    <td class="bar-cell"><span class="bar"><span style="width:100%;background:#16a34a"></span></span></td>
+    <td class="num">100</td>
+    <td class="muted">clean</td>
+  </tr><tr>
+    <td class="cat">CORS</td>
+    <td class="bar-cell"><span class="bar"><span style="width:100%;background:#16a34a"></span></span></td>
+    <td class="num">100</td>
+    <td class="muted">clean</td>
+  </tr><tr>
+    <td class="cat">Content</td>
+    <td class="bar-cell"><span class="bar"><span style="width:100%;background:#16a34a"></span></span></td>
+    <td class="num">100</td>
+    <td class="muted">clean</td>
+  </tr><tr>
+    <td class="cat">Forms</td>
+    <td class="bar-cell"><span class="bar"><span style="width:100%;background:#16a34a"></span></span></td>
+    <td class="num">100</td>
+    <td class="muted">clean</td>
+  </tr><tr>
+    <td class="cat">Disclosure</td>
+    <td class="bar-cell"><span class="bar"><span style="width:100%;background:#16a34a"></span></span></td>
+    <td class="num">100</td>
+    <td class="muted">clean</td>
+  </tr></table>
+  </section>
+
+  <section>
+    <h2>Attack matrix · 8/13 exposed</h2>
+    <table>
+      <tr>
+    <td><span class="dot" style="background:#be123c"></span>Cross-site scripting</td>
+    <td><span class="exposed">Exposed · 4</span></td>
+    <td class="muted">Attacker code runs inside your page, with your users’ session.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#cbd5e1"></span>SQL injection</td>
+    <td><span class="clear">No evidence</span></td>
+    <td class="muted">User input becomes part of your query instead of part of its data.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#cbd5e1"></span>Cross-site request forgery</td>
+    <td><span class="clear">No evidence</span></td>
+    <td class="muted">Another site makes your logged-in browser perform an action.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#6d28d9"></span>Clickjacking</td>
+    <td><span class="exposed">Exposed · 1</span></td>
+    <td class="muted">Your site is framed invisibly so clicks land on your buttons.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#be123c"></span>Man-in-the-middle</td>
+    <td><span class="exposed">Exposed · 1</span></td>
+    <td class="muted">Someone on the network reads and rewrites traffic in transit.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#b45309"></span>Session hijacking</td>
+    <td><span class="exposed">Exposed · 1</span></td>
+    <td class="muted">A stolen cookie is a stolen login.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#be123c"></span>Cross-origin data theft</td>
+    <td><span class="exposed">Exposed · 2</span></td>
+    <td class="muted">A permissive CORS policy lets any website read your API.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#be123c"></span>Credential exposure</td>
+    <td><span class="exposed">Exposed · 1</span></td>
+    <td class="muted">An API key in shipped code is a key in public hands.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#6d28d9"></span>Reconnaissance</td>
+    <td><span class="exposed">Exposed · 2</span></td>
+    <td class="muted">Version banners and path lists make the next attack cheaper.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#b45309"></span>Supply chain tampering</td>
+    <td><span class="exposed">Exposed · 1</span></td>
+    <td class="muted">A third-party script or package changes on someone else’s server.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#cbd5e1"></span>Open redirect</td>
+    <td><span class="clear">No evidence</span></td>
+    <td class="muted">Your trusted domain forwards users to an attacker’s page.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#cbd5e1"></span>Path traversal</td>
+    <td><span class="clear">No evidence</span></td>
+    <td class="muted">A file path built from user input climbs out of its folder.</td>
+  </tr><tr>
+    <td><span class="dot" style="background:#cbd5e1"></span>Remote code execution</td>
+    <td><span class="clear">No evidence</span></td>
+    <td class="muted">User input reaches an interpreter or a shell.</td>
+  </tr>
+    </table>
+    <p class="muted" style="font-size:11.5px">“No evidence” means nothing in this report maps to that attack class. It is not proof the application is immune.</p>
+  </section>
+
+  <section>
+    <h2>Findings · 7</h2>
+    <article class="finding" id="finding-1">
+    <div class="finding-head">
+      <span class="sev" style="color:#b45309;border-color:#b45309">high</span>
+      <h3>No Content-Security-Policy</h3>
+    </div>
+    <p class="meta">Headers · CWE-693</p>
+    <p>Nothing constrains which scripts may run on the page. Any injection that lands in the HTML executes with full access to the DOM and to every non-HttpOnly cookie.</p>
+    <h4>Evidence</h4><ul class="evidence"><li><code>content-security-policy: (missing)</code></li></ul>
+    <h4>Attacks this enables</h4>
+    <p class="chips"><span class="chip">xss</span><span class="chip">supply chain</span><span class="chip">clickjacking</span></p>
+    <div class="fix">
+      <h4>Fix</h4>
+      <p>Start with a report-only policy, fix what it reports, then enforce. A practical baseline: default-src &#39;self&#39;, a nonce for your own scripts, and no inline or eval.</p>
+      <pre><code>Content-Security-Policy: default-src &#39;self&#39;; script-src &#39;self&#39; &#39;nonce-&lt;random&gt;&#39;; object-src &#39;none&#39;; base-uri &#39;none&#39;; frame-ancestors &#39;none&#39;</code></pre>
+    </div>
+  </article><article class="finding" id="finding-2">
+    <div class="finding-head">
+      <span class="sev" style="color:#6d28d9;border-color:#6d28d9">medium</span>
+      <h3>No HSTS header</h3>
+    </div>
+    <p class="meta">Transport · CWE-319</p>
+    <p>Without Strict-Transport-Security the browser will happily follow an http:// link or a stripped redirect to this site, which is exactly what a downgrade attack needs.</p>
+    <h4>Evidence</h4><ul class="evidence"><li><code>strict-transport-security: (missing)</code></li></ul>
+    <h4>Attacks this enables</h4>
+    <p class="chips"><span class="chip">mitm</span><span class="chip">session hijack</span></p>
+    <div class="fix">
+      <h4>Fix</h4>
+      <p>Send HSTS for at least six months, on the HTTPS response of every host you serve. Add includeSubDomains and preload once you are sure every subdomain supports HTTPS.</p>
+      <pre><code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code></pre>
+    </div>
+  </article><article class="finding" id="finding-3">
+    <div class="finding-head">
+      <span class="sev" style="color:#475569;border-color:#475569">low</span>
+      <h3>Missing X-Content-Type-Options: nosniff</h3>
+    </div>
+    <p class="meta">Headers · CWE-693</p>
+    <p>Browsers may sniff a response into a different type than you sent, which turns an uploaded file into executable HTML or script.</p>
+    <h4>Evidence</h4><ul class="evidence"><li><code>x-content-type-options: (missing)</code></li></ul>
+    <h4>Attacks this enables</h4>
+    <p class="chips"><span class="chip">xss</span></p>
+    <div class="fix">
+      <h4>Fix</h4>
+      <p>Send nosniff on every response, not just HTML.</p>
+      <pre><code>X-Content-Type-Options: nosniff</code></pre>
+    </div>
+  </article><article class="finding" id="finding-4">
+    <div class="finding-head">
+      <span class="sev" style="color:#475569;border-color:#475569">low</span>
+      <h3>No Referrer-Policy</h3>
+    </div>
+    <p class="meta">Headers · CWE-200</p>
+    <p>Without a policy, browsers fall back to behaviour that sends the full URL to other origins, leaking tokens or internal paths in query strings.</p>
+    <h4>Evidence</h4><ul class="evidence"><li><code>referrer-policy: (missing)</code></li></ul>
+    <h4>Attacks this enables</h4>
+    <p class="chips"><span class="chip">recon</span><span class="chip">secret leak</span></p>
+    <div class="fix">
+      <h4>Fix</h4>
+      <p>Use strict-origin-when-cross-origin, or no-referrer if you do not need referrer data at all.</p>
+      <pre><code>Referrer-Policy: strict-origin-when-cross-origin</code></pre>
+    </div>
+  </article><article class="finding" id="finding-5">
+    <div class="finding-head">
+      <span class="sev" style="color:#475569;border-color:#475569">low</span>
+      <h3>No Cross-Origin-Opener-Policy</h3>
+    </div>
+    <p class="meta">Headers · CWE-1021</p>
+    <p>A page opened from another window keeps a handle to it through window.opener. COOP cuts that link, so a page from another origin cannot navigate or inspect this one.</p>
+    <h4>Evidence</h4><ul class="evidence"><li><code>cross-origin-opener-policy: (missing)</code></li></ul>
+    <h4>Attacks this enables</h4>
+    <p class="chips"><span class="chip">xss</span><span class="chip">cors theft</span></p>
+    <div class="fix">
+      <h4>Fix</h4>
+      <p>Send Cross-Origin-Opener-Policy: same-origin on documents that carry a session.</p>
+      <pre><code>Cross-Origin-Opener-Policy: same-origin</code></pre>
+    </div>
+  </article><article class="finding" id="finding-6">
+    <div class="finding-head">
+      <span class="sev" style="color:#6b7280;border-color:#6b7280">info</span>
+      <h3>No Permissions-Policy</h3>
+    </div>
+    <p class="meta">Headers · CWE-693</p>
+    <p>Camera, microphone, geolocation and friends are available to every embedded and injected context by default.</p>
+    <h4>Evidence</h4><ul class="evidence"><li><code>permissions-policy: (missing)</code></li></ul>
+    <h4>Attacks this enables</h4>
+    <p class="chips"><span class="chip">xss</span></p>
+    <div class="fix">
+      <h4>Fix</h4>
+      <p>Deny the features you do not use so an injected script or a malicious iframe cannot ask for them.</p>
+      <pre><code>Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()</code></pre>
+    </div>
+  </article><article class="finding" id="finding-7">
+    <div class="finding-head">
+      <span class="sev" style="color:#6b7280;border-color:#6b7280">info</span>
+      <h3>No Cross-Origin-Resource-Policy</h3>
+    </div>
+    <p class="meta">Headers · CWE-346</p>
+    <p>Without CORP, other sites may embed this response as an image, script or frame. That enables hotlinking and some cross-origin leaks.</p>
+    <h4>Evidence</h4><ul class="evidence"><li><code>cross-origin-resource-policy: (missing)</code></li></ul>
+    <h4>Attacks this enables</h4>
+    <p class="chips"><span class="chip">recon</span><span class="chip">cors theft</span></p>
+    <div class="fix">
+      <h4>Fix</h4>
+      <p>Send Cross-Origin-Resource-Policy: same-origin (or same-site) for private resources.</p>
+      <pre><code>Cross-Origin-Resource-Policy: same-origin</code></pre>
+    </div>
+  </article>
+  </section>
+
+  <section>
+    <h2>How to close the exposed attacks</h2>
+    <div class="defense">
+          <h3>Cross-site scripting</h3>
+          <ul><li>Escape output for the context it lands in (HTML text, attribute, URL, JavaScript) instead of blacklisting characters.</li><li>Avoid innerHTML and raw HTML sinks; in React never pass user input to dangerouslySetInnerHTML.</li><li>Send a Content-Security-Policy that forbids inline script and eval, and use nonces for the scripts you do need.</li><li>Mark session cookies HttpOnly and SameSite so a script cannot read or reuse them.</li></ul>
+        </div><div class="defense">
+          <h3>Clickjacking</h3>
+          <ul><li>Send Content-Security-Policy: frame-ancestors &#39;none&#39; (or your own origins).</li><li>Keep X-Frame-Options: DENY as a fallback for old browsers.</li><li>Require re-authentication for high-impact actions.</li></ul>
+        </div><div class="defense">
+          <h3>Man-in-the-middle</h3>
+          <ul><li>Serve everything over HTTPS and redirect HTTP with a 301.</li><li>Enable HSTS with a long max-age and includeSubDomains.</li><li>Load every script, style, font and image over HTTPS, and add integrity hashes for third-party scripts.</li><li>Set Secure on every cookie.</li></ul>
+        </div><div class="defense">
+          <h3>Session hijacking</h3>
+          <ul><li>Set HttpOnly (script cannot read it), Secure (never sent over HTTP) and SameSite on every session cookie.</li><li>Rotate the session id on login and privilege change, and expire idle sessions.</li><li>Never put tokens in URLs or in localStorage.</li><li>Support “sign out everywhere” so a user can end a stolen session.</li></ul>
+        </div><div class="defense">
+          <h3>Cross-origin data theft</h3>
+          <ul><li>Never combine Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true.</li><li>Reflect only origins from an explicit allowlist, never the raw Origin header.</li><li>Keep authenticated API endpoints same-origin where you can.</li><li>Return CORS headers only on the routes that actually need cross-origin access.</li></ul>
+        </div><div class="defense">
+          <h3>Credential exposure</h3>
+          <ul><li>Keep secrets server-side: environment variables or a secret manager, never in the bundle.</li><li>Call third-party APIs through your own backend so the key never reaches the browser.</li><li>Add .env and credentials files to .gitignore, and scan commits before pushing.</li><li>Rotate any key that has been exposed, then remove it from history.</li></ul>
+        </div><div class="defense">
+          <h3>Reconnaissance</h3>
+          <ul><li>Remove or genericise version banners (server_tokens off, no X-Powered-By).</li><li>Do not list private paths in robots.txt; protect them with authentication instead.</li><li>Return the same generic 404 for unknown and unauthorised paths.</li><li>Put admin surfaces behind a separate host or VPN.</li></ul>
+        </div><div class="defense">
+          <h3>Supply chain tampering</h3>
+          <ul><li>Add Subresource Integrity (integrity + crossorigin) to third-party scripts and styles.</li><li>Self-host critical libraries where practical.</li><li>Pin exact versions, commit the lockfile and review dependency updates.</li><li>Send CSP script-src with explicit hosts, and monitor for changes.</li></ul>
+        </div>
+  </section>
+
+  <section>
+    <h2>Checks · 16/23 passing</h2>
+    <ul class="checks"><li><span class="st-pass">PASS</span> · Served over HTTPS</li><li><span class="st-warn">WARN</span> · HSTS enabled</li><li><span class="st-fail">FAIL</span> · Content-Security-Policy</li><li><span class="st-pass">PASS</span> · Clickjacking protection</li><li><span class="st-warn">WARN</span> · X-Content-Type-Options</li><li><span class="st-warn">WARN</span> · Referrer-Policy</li><li><span class="st-warn">WARN</span> · Permissions-Policy</li><li><span class="st-pass">PASS</span> · Server banner hidden</li><li><span class="st-pass">PASS</span> · CMS version hidden</li><li><span class="st-warn">WARN</span> · Cross-origin opener isolated</li><li><span class="st-warn">WARN</span> · Cross-origin resource policy</li><li><span class="st-pass">PASS</span> · Legacy XSS filter off</li><li><span class="st-pass">PASS</span> · Cookie flags</li><li><span class="st-pass">PASS</span> · CORS policy</li><li><span class="st-pass">PASS</span> · No mixed content</li><li><span class="st-pass">PASS</span> · Forms submit over HTTPS</li><li><span class="st-pass">PASS</span> · CSRF token on POST forms</li><li><span class="st-pass">PASS</span> · Third-party frames sandboxed</li><li><span class="st-pass">PASS</span> · Third-party script integrity</li><li><span class="st-pass">PASS</span> · New-tab links isolated</li><li><span class="st-pass">PASS</span> · No stack traces in errors</li><li><span class="st-pass">PASS</span> · No secrets in the page</li><li><span class="st-pass">PASS</span> · Source maps unpublished</li></ul>
+  </section>
+
+  <section>
+          <h2>Response</h2>
+          
+          <h3>Headers</h3>
+          <table class="kv"><tr><th>accept-ranges</th><td><code>bytes</code></td></tr><tr><th>age</th><td><code>6632</code></td></tr><tr><th>allow</th><td><code>GET, HEAD</code></td></tr><tr><th>alt-svc</th><td><code>h3=&quot;:443&quot;; ma=86400</code></td></tr><tr><th>cf-cache-status</th><td><code>HIT</code></td></tr><tr><th>cf-ray</th><td><code>a5a72b9d2ae6138a-SJC</code></td></tr><tr><th>connection</th><td><code>keep-alive</code></td></tr><tr><th>content-type</th><td><code>text/html; charset=utf-8</code></td></tr><tr><th>date</th><td><code>Sat, 14 Nov 2026 15:50:10 GMT</code></td></tr><tr><th>last-modified</th><td><code>Thu, 12 Nov 2026 21:56:22 GMT</code></td></tr><tr><th>server</th><td><code>cloudflare</code></td></tr><tr><th>transfer-encoding</th><td><code>chunked</code></td></tr></table>
+          <h3>Set-Cookie</h3>
+          <p class="muted">No cookies set on this response.</p>
+        </section>
+
+  <section>
+    <h2>Scope and limits</h2>
+    <ul><li>Only this page was requested, plus robots.txt and one CORS probe. No links were crawled and no payloads were sent.</li><li>TLS certificate, DNS and server internals are not visible from the edge, so they are not part of this report.</li></ul>
+    <p class="muted" style="font-size:11.5px">Scan only sites and code you own or have written permission to test. Trace sends ordinary requests, never exploit payloads.</p>
+  </section>
+
+  <footer>
+    Generated by Trace · passive security review · 5 severity bands, site checks. This report is a starting point, not a penetration test.
+  </footer>
+</div>
+</body>
+</html>
